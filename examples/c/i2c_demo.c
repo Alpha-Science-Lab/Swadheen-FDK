@@ -47,6 +47,7 @@
 #define PAD_SCL         (1u << 3)
 
 #define EEPROM_ADDR     0x50u
+#define EEPROM_ADDR_BYTES 2u        /* 1 for 24C01-24C16, 2 for 24C32 and larger (e.g. AT24C256) */
 
 static int failures;
 
@@ -167,11 +168,20 @@ static int i2c_read(uint8_t *byte, int last)
     return 1;
 }
 
+/* Sends the memory address: high byte first on 2-byte-addressed parts */
+static int eeprom_set_pointer(uint8_t mem)
+{
+    if (EEPROM_ADDR_BYTES == 2u && !i2c_write(0x00))
+        return 0;
+
+    return i2c_write(mem);
+}
+
 static int eeprom_write(uint8_t mem, uint8_t data)
 {
     int ok = i2c_start()
           && i2c_write(EEPROM_ADDR << 1)
-          && i2c_write(mem)
+          && eeprom_set_pointer(mem)
           && i2c_write(data);
 
     i2c_stop();
@@ -187,7 +197,7 @@ static int eeprom_read(uint8_t mem, uint8_t *data)
     /* Dummy write: sets the EEPROM address pointer */
     ok = i2c_start()
       && i2c_write(EEPROM_ADDR << 1)
-      && i2c_write(mem);
+      && eeprom_set_pointer(mem);
     i2c_stop();
 
     if (!ok)
