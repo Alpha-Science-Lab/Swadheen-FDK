@@ -4,7 +4,7 @@ import time
 import sys
 import os
 
-BT_MAC = "98:DA:50:03:15:C2"
+BT_MAC = "00:25:09:E0:3D:9E"
 CMD_PIPE = "/tmp/bt_cmd_pipe"
 
 # Create command FIFO if not exists

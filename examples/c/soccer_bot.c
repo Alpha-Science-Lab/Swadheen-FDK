@@ -10,7 +10,7 @@
  *   Tang Nano 9K pin 25  GPIOA[0]  UART1 TX -> HC-05 RXD
  *   Tang Nano 9K pin 26  GPIOA[1]  UART1 RX <- HC-05 TXD
  *
- * UART1 runs at 9600 baud (HC-05 default; set in tang9k_top.sv). R_EN and L_EN of both BTS7960
+ * UART1 runs at 115200 baud (set in tang9k_top.sv); the Bluetooth module must match. R_EN and L_EN of both BTS7960
  * modules must be tied high.
  *
  * Commands (same as rc_car, 115200 baud):

@@ -286,7 +286,7 @@ def lan_ip():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mac", default="98:DA:50:03:15:C2")
+    ap.add_argument("--mac", default="00:25:09:E0:3D:9E")
     ap.add_argument("--port", type=int, default=8000)
     args = ap.parse_args()
 
