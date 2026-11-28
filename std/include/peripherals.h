@@ -13,7 +13,13 @@
 
 // ------------------------------------------------------------------------------------------------
 // |                                                                                              |
-// | This file contains memory addresses and bit indices of the peripheral                        |
+// | This file contains memory addresses and bit indices of the peripherals.                      |
+// |                                                                                              |
+// | The same file is used by Hadi-V, Swadheen-SoC and Swadheen-FDK and must stay identical in    |
+// | all three ("make check-std-sync" in Swadheen-SoC compares them).                             |
+// |                                                                                              |
+// | UART1, PWM, I2C, I2S, SPI, GPIO and the interrupt controller exist in the Swadheen SoC only. |
+// | Switches, segments and VGA exist in the Basys 3 build of the Hadi-V MCU only.                |
 // |                                                                                              |
 // ------------------------------------------------------------------------------------------------
 
@@ -81,7 +87,7 @@
 #define SPI_CS_ADDRESS                (((volatile uint32_t *) ((0x00085400 + 4) << 2)))
 
 // GPIO ADDRESSES
-#define GPIO_ADDRESS                  (((volatile uint32_t *) ((0x00085600      ) << 2)))
+#define GPIO_ADDRESS                  (((volatile uint32_t *) ((0x00085600    ) << 2)))
 
 // GPIO PORT A
 #define GPIOA_DATA_ADDRESS            (((volatile uint32_t *) ((0x00085600 + 0x00) << 2)))
@@ -110,6 +116,12 @@
 #define GPIOC_FUNC2_ADDRESS           (((volatile uint32_t *) ((0x00085600 + 0x15) << 2)))
 #define GPIOC_FUNC3_ADDRESS           (((volatile uint32_t *) ((0x00085600 + 0x16) << 2)))
 
+// INTERRUPT CONTROLLER ADDRESSES
+#define INTC_ADDRESS                  (((volatile uint32_t *) ((0x00085700    ) << 2)))
+#define INTC_PENDING_ADDRESS          (((volatile uint32_t *) ((0x00085700 + 0) << 2)))
+#define INTC_ENABLE_ADDRESS           (((volatile uint32_t *) ((0x00085700 + 1) << 2)))
+#define INTC_RAW_ADDRESS              (((volatile uint32_t *) ((0x00085700 + 2) << 2)))
+
 #define VGA_START_ADDRESS             (((volatile uint32_t *) ((0x00090000    ) << 2)))
 #define VGA_START_BYTE_ADDRESS        (((volatile uint8_t  *) ((0x00090000    ) << 2)))
 #define VGA_START_HALFWORD_ADDRESS    (((volatile uint16_t *) ((0x00090000    ) << 2)))
@@ -131,5 +143,43 @@
 #define UART_TX_STATUS_IDX_ER     0
 #define UART_TX_STATUS_IDX_IE     1
 #define UART_TX_STATUS_IDX_EMPTY  2
+
+// I2C BIT INDICES
+// The interrupt is raised by IF (cleared with IACK) or a full RX FIFO, while IEN is set
+#define I2C_CTR_IDX_IEN           6
+#define I2C_CTR_IDX_EN            7
+#define I2C_SR_IDX_IF             0
+#define I2C_CR_IDX_IACK           0
+
+// I2S BIT INDICES
+#define I2S_CTRL_IDX_EN           0
+#define I2S_CTRL_IDX_IE           6
+#define I2S_STATUS_IDX_BUSY       0
+#define I2S_STATUS_IDX_TX_OVERRUN 1   // sticky, write 1 to clear
+#define I2S_STATUS_IDX_TX_EMPTY   7
+#define I2S_STATUS_IDX_TX_FULL    8
+
+// SPI BIT INDICES
+#define SPI_CTRL_IDX_EN           0
+#define SPI_CTRL_IDX_CPOL         1
+#define SPI_CTRL_IDX_CPHA         2
+#define SPI_CTRL_IDX_AUTO_CS      3   // chip select low only while a transfer runs
+#define SPI_CTRL_IDX_IE           4   // interrupt while idle with data in the RX FIFO
+#define SPI_STATUS_IDX_BUSY       0
+#define SPI_STATUS_IDX_TX_FULL    1
+#define SPI_STATUS_IDX_TX_EMPTY   2
+#define SPI_STATUS_IDX_RX_FULL    3
+#define SPI_STATUS_IDX_RX_EMPTY   4
+#define SPI_STATUS_IDX_RX_OVERRUN 5   // sticky, write 1 to clear
+#define SPI_STATUS_IDX_TX_OVERRUN 6   // sticky, write 1 to clear
+
+// INTERRUPT CONTROLLER SOURCE INDICES (bits of INTC_PENDING / INTC_ENABLE / INTC_RAW)
+// INTC_ENABLE is all ones after reset. An interrupt is acknowledged at its peripheral.
+#define INTC_SRC_IDX_UART0        0
+#define INTC_SRC_IDX_UART1        1
+#define INTC_SRC_IDX_I2C          2
+#define INTC_SRC_IDX_I2S          3
+#define INTC_SRC_IDX_SPI          4
+#define INTC_SRC_IDX_TEST         5   // simulation only
 
 #endif //_PERIPHERALS_H
